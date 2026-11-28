@@ -140,9 +140,30 @@ def option_four(cont):
         path["first"] = path["first"]["next"]
 
 def option_five(cont):
-    # TODO: Imprimir los resultados de la opción 5
-    ...
 
+    stop1 = input("Parada origen: ")
+    stop2 = input("Parada destino: ")
+
+    path = logic.get_shortest_route_between_stops(
+        cont,
+        stop1,
+        stop2
+    )
+
+    if path is None:
+
+        print("\nNo existe ruta.")
+        return
+
+    print("\nRuta mínima:\n")
+
+    node = path["first"]
+
+    while node is not None:
+
+        print(node["info"])
+
+        node = node["next"]
 def option_six(cont):
     # (Opcional) TODO: Imprimir los resultados de la opción 6
     ...

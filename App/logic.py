@@ -36,7 +36,7 @@ from DataStructures.Graph import digraph as G
 from DataStructures.Graph import bfs
 from DataStructures.Graph import dfs
 from DataStructures.List import array_list as al
-
+from DataStructures.Graph import dijkstra
 import csv
 import time
 import os
@@ -330,14 +330,25 @@ def get_route_between_stops_bfs(analyzer, stop1, stop2):
 
     return bfs.path_to(search, stop2)
     
-def get_shortest_route_between_stops(analyzer, stop1, stop2):
-    """
-    Obtener la ruta mínima entre dos paradas
-    """
-    # TODO: Obtener la ruta mínima entre dos paradas
-    # Nota: Tenga en cuenta que el debe guardar en la llave
-    #       analyzer['paths'] el resultado del algoritmo de Dijkstra
-    ...
+def get_shortest_route_between_stops(
+        analyzer,
+        stop1,
+        stop2):
+
+    analyzer["paths"] = dijkstra.dijkstra(
+        analyzer["connections"],
+        stop1
+    )
+
+    if not dijkstra.has_path_to(
+            analyzer["paths"],
+            stop2):
+        return None
+
+    return dijkstra.path_to(
+        analyzer["paths"],
+        stop2
+    )
 
 def show_calculated_shortest_route(analyzer, destination_stop):
     # (Opcional) TODO: Mostrar en un mapa la ruta mínima entre dos paradas usando folium
