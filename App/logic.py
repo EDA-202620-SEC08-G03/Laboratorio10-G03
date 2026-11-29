@@ -217,29 +217,10 @@ def add_route_stop(analyzer, service):
     """
     Agrega a una estacion, una ruta que es servida en ese paradero
     """
-
-    stop_info = m.get(
-        analyzer['stops'],
-        service['BusStopCode']
-    )
-
+    stop_info = m.get(analyzer['stops'], service['BusStopCode'])
     stop_services = stop_info['services']
-
-    def compare_services(service1, service2):
-        if service1 == service2:
-            return 0
-        return 1
-
-    if lt.is_present(
-        stop_services,
-        service['ServiceNo'],
-        compare_services
-    ) == -1:
-
-        lt.add_last(
-            stop_services,
-            service['ServiceNo']
-        )
+    if lt.is_present(stop_services, service['ServiceNo'], lt.default_function) == -1:
+        lt.add_last(stop_services, service['ServiceNo'])
 
     return analyzer
 
@@ -278,22 +259,14 @@ def get_most_concurrent_stops(analyzer):
     Obtiene las 5 paradas más concurridas
     """
 
-    graph = analyzer['connections']
-
-    vertices = G.vertices(graph)
-
+    grafo = analyzer['connections']
+    vertices = G.vertices(grafo)
     resultado = al.new_list()
 
     for i in range(al.size(vertices)):
+        vertice = al.get_element(vertices, i)
 
-        vertex = al.get_element(vertices, i)
-
-        concurrencia = G.degree(graph, vertex)
-
-        al.add_last(resultado, {
-            "stop": vertex,
-            "degree": concurrencia
-        })
+        al.add_last(resultado, {"stop": vertice,"degree": G.degree(grafo, vertice)})
 
     def sort_criteria(stop1, stop2):
         return stop1["degree"] > stop2["degree"]
@@ -308,47 +281,46 @@ def get_route_between_stops_dfs(analyzer, stop1, stop2):
     """
     Obtener la ruta entre dos parada usando dfs
     """
-    # TODO: Obtener la ruta entre dos parada usando dfs
-    search = dfs.dfs(
-    analyzer["connections"],
-    stop1
-)
+    
+    grafo = analyzer["connections"]
+    
+    if not G.contains_vertex(grafo, stop1) or not G.contains_vertex(grafo, stop2):
+        return None
+    
+    busqueda = dfs.dfs(grafo, stop1)
+    if not dfs.has_path_to(busqueda, stop2):
+        return None
 
-    return dfs.path_to(search, stop2)
+    return dfs.path_to(busqueda, stop2)
 
 def get_route_between_stops_bfs(analyzer, stop1, stop2):
     """
     Obtener la ruta entre dos paradas usando BFS
     """
 
-    graph = analyzer['connections']
+    grafo = analyzer['connections']
 
-    search = bfs.bfs(graph, stop1)
-
-    if not bfs.has_path_to(search, stop2):
+    if not G.contains_vertex(grafo, stop1) or not G.contains_vertex(grafo, stop2):
         return None
 
-    return bfs.path_to(search, stop2)
+    busqueda = bfs.bfs(grafo, stop1)
+
+    if not bfs.has_path_to(busqueda, stop2):
+        return None
+
+    return bfs.path_to(busqueda, stop2)
     
-def get_shortest_route_between_stops(
-        analyzer,
-        stop1,
-        stop2):
+def get_shortest_route_between_stops(analyzer, stop1, stop2):
 
-    analyzer["paths"] = dijkstra.dijkstra(
-        analyzer["connections"],
-        stop1
-    )
-
-    if not dijkstra.has_path_to(
-            analyzer["paths"],
-            stop2):
+    grafo = analyzer["connections"]
+    if not G.contains_vertex(grafo, stop1) or not G.contains_vertex(grafo, stop2):
         return None
-
-    return dijkstra.path_to(
-        analyzer["paths"],
-        stop2
-    )
+    
+    analyzer["paths"] = dijkstra.dijkstra(grafo, stop1)
+    if not dijkstra.has_path_to(analyzer["paths"], stop2):
+        return None
+    
+    return dijkstra.path_to(analyzer["paths"], stop2)
 
 def show_calculated_shortest_route(analyzer, destination_stop):
     # (Opcional) TODO: Mostrar en un mapa la ruta mínima entre dos paradas usando folium

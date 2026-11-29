@@ -28,6 +28,7 @@
 import sys
 import threading
 from App import logic
+from DataStructures.Stack import stack as stk # Importamos stack ya que aprovechamos que es LIFO para facilitar el view teniendo en cuenta que nuestros mapas usan Single Linked List :)
 
 """
 La vista se encarga de la interacción con el usuario.
@@ -95,12 +96,8 @@ def option_three(cont):
 
     print("\nRuta encontrada:\n")
 
-    nodo = path["first"]
-
-    while nodo is not None:
-
-        print(nodo["info"])
-        nodo = nodo["next"]
+    while not stk.is_empty(path):
+        print(stk.pop(path))
 
 def option_four(cont):
 
@@ -114,12 +111,9 @@ def option_four(cont):
         return
 
     print("\nRuta encontrada:\n")
-    nodo = path["first"]
     
-    while nodo is not None:
-
-        print(nodo["info"])
-        nodo = nodo["next"]
+    while not stk.is_empty(path):
+        print(stk.pop(path))
 
 def option_five(cont):
 
@@ -135,13 +129,9 @@ def option_five(cont):
 
     print("\nRuta mínima:\n")
 
-    node = path["first"]
-
-    while node is not None:
-
-        print(node["info"])
-
-        node = node["next"]
+    while not stk.is_empty(path):
+        print(stk.pop(path))
+        
 def option_six(cont):
     # (Opcional) TODO: Imprimir los resultados de la opción 6
     ...

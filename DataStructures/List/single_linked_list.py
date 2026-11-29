@@ -292,3 +292,10 @@ def quick_sort(lista, cmp_function=default_sort_criteria):
         add_last(result, actual["info"])
         actual = actual["next"]
     return result
+
+def default_function(element_1, element_2):
+    if element_1 > element_2:
+        return 1
+    elif element_1 < element_2:
+        return -1
+    return 0
