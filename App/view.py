@@ -67,36 +67,27 @@ def print_menu():
 def option_one(cont):
     print("\nCargando información de transporte de singapur ....")
     logic.load_services(cont, servicefile, stopsfile)
-    numedges = logic.total_connections(cont)
-    numvertex = logic.total_stops(cont)
-    print('Numero de vertices: ' + str(numvertex))
-    print('Numero de arcos: ' + str(numedges))
+    numero_arcos = logic.total_connections(cont)
+    numero_vertices = logic.total_stops(cont)
+    print('Numero de vertices: ' + str(numero_vertices))
+    print('Numero de arcos: ' + str(numero_arcos))
     print('El limite de recursion actual: ' + str(sys.getrecursionlimit()))
 
 def option_two(cont):
 
     resultado = logic.get_most_concurrent_stops(cont)
 
-    print("\nLas 5 paradas más concurridas son:\n")
+    print("\nLas 5 paradas más concurridas:\n")
 
     for i in range(resultado["size"]):
-
-        stop = resultado["elements"][i]
-
-        print(
-            f"{i+1}. {stop['stop']} "
-            f"-> {stop['degree']} conexiones"
-        )
+        parada = resultado["elements"][i]
+        print(f"{i + 1}. {parada['stop']} ({parada['degree']} conexiones)")
 
 def option_three(cont):
     stop1 = input("Parada origen: ")
     stop2 = input("Parada destino: ")
 
-    path = logic.get_route_between_stops_dfs(
-        cont,
-        stop1,
-        stop2
-    )
+    path = logic.get_route_between_stops_dfs(cont, stop1, stop2)
 
     if path is None:
         print("\nNo existe ruta.")
@@ -104,51 +95,38 @@ def option_three(cont):
 
     print("\nRuta encontrada:\n")
 
-    while not path["first"] is None:
+    nodo = path["first"]
 
-        print(path["first"]["info"])
+    while nodo is not None:
 
-        if path["first"]["next"] is None:
-            break
-
-        path["first"] = path["first"]["next"]
+        print(nodo["info"])
+        nodo = nodo["next"]
 
 def option_four(cont):
 
     stop1 = input("Parada origen: ")
     stop2 = input("Parada destino: ")
 
-    path = logic.get_route_between_stops_bfs(
-        cont,
-        stop1,
-        stop2
-    )
+    path = logic.get_route_between_stops_bfs(cont, stop1, stop2)
 
     if path is None:
         print("\nNo existe ruta.")
         return
 
     print("\nRuta encontrada:\n")
+    nodo = path["first"]
+    
+    while nodo is not None:
 
-    while not path["first"] is None:
-
-        print(path["first"]["info"])
-
-        if path["first"]["next"] is None:
-            break
-
-        path["first"] = path["first"]["next"]
+        print(nodo["info"])
+        nodo = nodo["next"]
 
 def option_five(cont):
 
     stop1 = input("Parada origen: ")
     stop2 = input("Parada destino: ")
 
-    path = logic.get_shortest_route_between_stops(
-        cont,
-        stop1,
-        stop2
-    )
+    path = logic.get_shortest_route_between_stops(cont, stop1, stop2)
 
     if path is None:
 
