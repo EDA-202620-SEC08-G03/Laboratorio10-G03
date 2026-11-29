@@ -20,18 +20,16 @@ def dfs(graph, source):
 def dfs_vertex(search, graph, vertex):
 
     mp.put(search["visited"], vertex, True)
+    adyacentes = g.adjacents(graph, vertex)
 
-    adjacents = g.adjacents(graph, vertex)
+    for i in range(al.size(adyacentes)):
 
-    for i in range(al.size(adjacents)):
+        adyacente = al.get_element(adyacentes, i)
 
-        adjacent = al.get_element(adjacents, i)
+        if not mp.contains(search["visited"], adyacente):
 
-        if not mp.contains(search["visited"], adjacent):
-
-            mp.put(search["edge_to"], adjacent, vertex)
-
-            dfs_vertex(search, graph, adjacent)
+            mp.put(search["edge_to"], adyacente, vertex)
+            dfs_vertex(search, graph, adyacente)
 
 
 def has_path_to(search, vertex):
@@ -45,14 +43,12 @@ def path_to(search, vertex):
         return None
 
     path = stack.new_stack()
+    actual = vertex
 
-    current = vertex
+    while actual != search["source"]:
 
-    while current != search["source"]:
-
-        stack.push(path, current)
-
-        current = mp.get(search["edge_to"], current)
+        stack.push(path, actual)
+        actual = mp.get(search["edge_to"], actual)
 
     stack.push(path, search["source"])
 

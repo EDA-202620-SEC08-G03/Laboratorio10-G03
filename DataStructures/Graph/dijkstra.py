@@ -18,91 +18,52 @@ def dijkstra(graph, source):
         "pq": pq.new_heap(True)
     }
 
-    vertices = g.vertices(graph)
-
-    for i in range(al.size(vertices)):
-
-        vertex = al.get_element(vertices, i)
-
-        mp.put(search["dist_to"], vertex, float("inf"))
-
     mp.put(search["dist_to"], source, 0)
-
     pq.insert(search["pq"], 0, source)
 
     while not pq.is_empty(search["pq"]):
 
-        current = pq.delMin(search["pq"])
-
-        if mp.contains(search["visited"], current):
-            continue
-
-        mp.put(search["visited"], current, True)
-
-        relax(search, graph, current)
+        actual = pq.delMin(search["pq"])
+        
+        if not mp.contains(search["visited"], actual):
+            
+            mp.put(search["visited"], actual, True)
+            relax(search, graph, actual)
 
     return search
 
 
 def relax(search, graph, vertex):
 
-    current_distance = mp.get(
-        search["dist_to"],
-        vertex
-    )
+    distancia_actual = mp.get(search["dist_to"], vertex)
 
-    edges = g.edges_vertex(graph, vertex)
+    arcos = g.edges_vertex(graph, vertex)
 
-    for i in range(al.size(edges)):
+    for i in range(al.size(arcos)):
 
-        edge = al.get_element(edges, i)
+        arco = al.get_element(arcos, i)
+        destino = e.to(arco)
 
-        destination = e.to(edge)
+        peso = e.weight(arco)
+        distancia_nueva = distancia_actual + peso
 
-        weight = e.weight(edge)
+        distancia_vieja = mp.get(search["dist_to"], destino)
 
-        new_distance = current_distance + weight
+        if distancia_vieja is None or distancia_nueva < distancia_vieja:
 
-        old_distance = mp.get(
-            search["dist_to"],
-            destination
-        )
-
-        if new_distance < old_distance:
-
-            mp.put(
-                search["dist_to"],
-                destination,
-                new_distance
-            )
-
-            mp.put(
-                search["edge_to"],
-                destination,
-                vertex
-            )
-
-            pq.insert(
-                search["pq"],
-                new_distance,
-                destination
-            )
+            mp.put(search["dist_to"], destino, distancia_nueva)
+            mp.put(search["edge_to"], destino, vertex)
+            pq.insert(search["pq"], distancia_nueva, destino)
 
 
 def dist_to(search, vertex):
 
-    return mp.get(
-        search["dist_to"],
-        vertex
-    )
+    return mp.get(search["dist_to"], vertex)
 
 
 def has_path_to(search, vertex):
 
-    return mp.get(
-        search["dist_to"],
-        vertex
-    ) != float("inf")
+    return mp.contains(search["dist_to"], vertex)
 
 
 def path_to(search, vertex):
@@ -112,16 +73,12 @@ def path_to(search, vertex):
 
     path = stack.new_stack()
 
-    current = vertex
+    actual = vertex
 
-    while current != search["source"]:
+    while actual != search["source"]:
 
-        stack.push(path, current)
-
-        current = mp.get(
-            search["edge_to"],
-            current
-        )
+        stack.push(path, actual)
+        actual = mp.get(search["edge_to"], actual)
 
     stack.push(path, search["source"])
 

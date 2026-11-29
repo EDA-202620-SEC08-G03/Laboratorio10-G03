@@ -28,21 +28,17 @@ def bfs_vertex(search, graph, source):
 
     while not queue.is_empty(q):
 
-        current = queue.dequeue(q)
+        actual = queue.dequeue(q)
+        adyacentes = g.adjacents(graph, actual)
 
-        adjacents = g.adjacents(graph, current)
+        for i in range(al.size(adyacentes)):
+            
+            adyacente = al.get_element(adyacentes, i)
+            if not mp.contains(search["visited"], adyacente):
 
-        for i in range(al.size(adjacents)):
-
-            adjacent = al.get_element(adjacents, i)
-
-            if not mp.contains(search["visited"], adjacent):
-
-                mp.put(search["visited"], adjacent, True)
-
-                mp.put(search["edge_to"], adjacent, current)
-
-                queue.enqueue(q, adjacent)
+                mp.put(search["visited"], adyacente, True)
+                mp.put(search["edge_to"], adyacente, actual)
+                queue.enqueue(q, adyacente)
 
 
 def has_path_to(search, vertex):
@@ -56,14 +52,12 @@ def path_to(search, vertex):
         return None
 
     path = stack.new_stack()
+    actual = vertex
 
-    current = vertex
+    while actual != search["source"]:
 
-    while current != search["source"]:
-
-        stack.push(path, current)
-
-        current = mp.get(search["edge_to"], current)
+        stack.push(path, actual)
+        actual = mp.get(search["edge_to"], actual)
 
     stack.push(path, search["source"])
 
