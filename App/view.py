@@ -94,10 +94,27 @@ def option_three(cont):
         print("\nNo existe ruta.")
         return
 
-    print("\nRuta encontrada:\n")
+    print("\nRuta entre dos paradas (DFS):")
+
+    actual = stk.pop(path)
+    parada, bus = actual.split("-", 1)
+    print(f"\n--- Tomar bus '{bus}' desde '{actual}' ---")
+    linea = parada
 
     while not stk.is_empty(path):
-        print(stk.pop(path))
+        siguiente = stk.pop(path)
+        parada_siguiente, bus_siguiente = siguiente.split("-", 1)
+        
+        if bus_siguiente != bus:
+            print(linea + " ->")
+            print(f"--- Cambiar a bus '{bus_siguiente}' en la parada '{parada_siguiente}' ---")
+            linea = parada_siguiente
+        else:
+            linea += ' -> ' + parada_siguiente
+            
+        bus = bus_siguiente
+        
+    print(linea)
 
 def option_four(cont):
 
@@ -107,13 +124,30 @@ def option_four(cont):
     path = logic.get_route_between_stops_bfs(cont, stop1, stop2)
 
     if path is None:
-        print("\nNo existe ruta.")
-        return
-
-    print("\nRuta encontrada:\n")
+            print("\nNo existe ruta.")
+            return
+    
+    print("\nRuta entre dos paradas (BFS):")
+    
+    actual = stk.pop(path)
+    parada, bus = actual.split("-", 1)
+    print(f"\n--- Tomar bus '{bus}' desde '{actual}' ---")
+    linea = parada
     
     while not stk.is_empty(path):
-        print(stk.pop(path))
+        siguiente = stk.pop(path)
+        parada_siguiente, bus_siguiente = siguiente.split("-", 1)
+            
+        if bus_siguiente != bus:
+            print(linea + " ->")
+            print(f"--- Cambiar a bus '{bus_siguiente}' en la parada '{parada_siguiente}' ---")
+            linea = parada_siguiente
+        else:
+            linea += ' -> ' + parada_siguiente
+                
+        bus = bus_siguiente
+            
+    print(linea)
 
 def option_five(cont):
 
@@ -123,14 +157,30 @@ def option_five(cont):
     path = logic.get_shortest_route_between_stops(cont, stop1, stop2)
 
     if path is None:
-
         print("\nNo existe ruta.")
         return
 
-    print("\nRuta mínima:\n")
+    print("\nRuta mínima entre dos paradas:")
+
+    actual = stk.pop(path)
+    parada, bus = actual.split("-", 1)
+    print(f"\n--- Tomar bus '{bus}' desde '{actual}' ---")
+    linea = parada
 
     while not stk.is_empty(path):
-        print(stk.pop(path))
+        siguiente = stk.pop(path)
+        parada_siguiente, bus_siguiente = siguiente.split("-", 1)
+
+        if bus_siguiente != bus:
+            print(linea + " ->")
+            print(f"--- Cambiar a bus '{bus_siguiente}' en la parada '{parada_siguiente}' ---")
+            linea = parada_siguiente
+        else:
+            linea += " -> " + parada_siguiente
+
+        bus = bus_siguiente
+
+    print(linea)
         
 def option_six(cont):
     # (Opcional) TODO: Imprimir los resultados de la opción 6
